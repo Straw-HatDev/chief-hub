@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>STATUS — Northern Ireland Live Activity, Cameras &amp; Retail Intelligence</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet & Plugins -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 6-Second Real Satellite 3D Globe Load-In Animation -->
+  <div id="splashLoader" class="splash-loader" role="status" aria-live="polite">
+    <div class="splash-bg" id="splashBg" aria-hidden="true"></div>
+    <div class="splash-flash" id="splashFlash" aria-hidden="true"></div>
+    <canvas id="splashEarthCanvas" class="splash-earth-canvas" aria-hidden="true"></canvas>
+
+    <div class="splash-inner" id="splashInner">
+      <div class="splash-hero-row">
+        <div class="splash-globe-stage">
+          <!-- Huge Forked Yellow Lightning Bolt -->
+          <svg class="splash-bolt-svg" id="splashBoltSvg" viewBox="0 0 260 320" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <path class="bolt-glow" d="M156 -20 L132 48 L154 58 L118 128 L144 138 L108 214 L138 224 L130 316" fill="none" stroke="#eab308" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="bolt-main" d="M156 -20 L132 48 L154 58 L118 128 L144 138 L108 214 L138 224 L130 316" fill="none" stroke="#fde047" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="bolt-core" d="M156 -20 L132 48 L154 58 L118 128 L144 138 L108 214 L138 224 L130 316" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Forked Branches -->
+            <path class="bolt-branch-a" d="M132 48 L96 86 L106 106 L74 146" fill="none" stroke="#fde047" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="bolt-branch-a" d="M118 128 L78 164 L88 182 L58 212" fill="none" stroke="#facc15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="bolt-branch-b" d="M144 138 L184 176 L172 194 L208 234" fill="none" stroke="#fde047" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+            <path class="bolt-branch-b" d="M108 214 L74 248 L82 266 L64 286" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+
+          <!-- Impact Shockwave & Sparks -->
+          <div class="splash-shockwave" id="splashShockwave" aria-hidden="true"></div>
+          <div class="splash-sparks" id="splashSparks" aria-hidden="true">
+            <span style="--i:0"></span>
+            <span style="--i:1"></span>
+            <span style="--i:2"></span>
+            <span style="--i:3"></span>
+            <span style="--i:4"></span>
+            <span style="--i:5"></span>
+            <span style="--i:6"></span>
+            <span style="--i:7"></span>
+          </div>
+
+          <!-- Globe Anchor Box on Stand -->
+          <div class="splash-globe-slot" id="splashGlobeSlot" aria-hidden="true"></div>
+
+          <!-- Metallic Meridian Arc & Desk Stand -->
+          <svg class="splash-stand" id="splashStand" viewBox="0 0 160 180" aria-hidden="true">
+            <defs>
+              <linearGradient id="standMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#94a3b8" />
+                <stop offset="50%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#1e293b" />
+              </linearGradient>
+              <linearGradient id="standBaseGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#475569" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+            </defs>
+            <!-- Top & bottom axis pins -->
+            <line x1="80" y1="12" x2="80" y2="21" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+            <line x1="80" y1="133" x2="80" y2="144" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round" />
+            <!-- Curved meridian C-arm -->
+            <path d="M80 12 A65 65 0 0 1 80 144" fill="none" stroke="url(#standMetal)" stroke-width="4.8" stroke-linecap="round" />
+            <!-- Neck & pedestal base -->
+            <rect x="75" y="144" width="10" height="17" rx="2" fill="url(#standMetal)" />
+            <ellipse cx="80" cy="164" rx="42" ry="7.5" fill="url(#standBaseGrad)" stroke="rgba(56,189,248,0.45)" stroke-width="1.4" />
+            <ellipse cx="80" cy="161" rx="28" ry="4" fill="rgba(148,163,184,0.22)" />
+          </svg>
+        </div>
+
+        <div class="splash-spin-counter" id="splashSpinCounter" aria-label="Globe spin count">
+          <span class="spin-num mono" id="splashSpinCount">0</span><span class="spin-total mono">/100</span>
+        </div>
+      </div>
+
+      <div class="splash-title">STATUS</div>
+      <div class="splash-status mono" id="splashStatusText">SPINNING UP TELEMETRY...</div>
+    </div>
+    <div class="splash-copyright" id="splashCopyright">&copy; ChiefLogic</div>
+  </div>
+
+  <!-- Solid Black Top Header -->
+  <header class="top-header">
+    <div class="header-left">
+    <!-- Top-Left Large Red Square Menu Button & Dropdown -->
+    <div class="menu-anchor" id="menuAnchor">
+      <button class="menu-trigger-red" id="menuToggleBtn" type="button" aria-expanded="false" aria-controls="menuDropdown" title="Open Menu">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="6.5" x2="20" y2="6.5" />
+          <line x1="4" y1="12" x2="20" y2="12" />
+          <line x1="4" y1="17.5" x2="20" y2="17.5" />
+        </svg>
+      </button>
+
+      <div class="menu-dropdown hidden" id="menuDropdown" role="menu">
+        <!-- Search Bar -->
+        <div class="search-shell" id="searchShell">
+          <div class="search-bar">
+            <svg class="search-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5" />
+              <path d="M20 20l-3.8-3.8" stroke-linecap="round" />
+            </svg>
+            <input type="text" id="locationSearchInput" autocomplete="off" placeholder="Search location..." aria-label="Search Northern Ireland location" />
+            <span class="search-spinner hidden" id="searchSpinner" aria-hidden="true"></span>
+            <button class="search-clear hidden" id="searchClearBtn" type="button" aria-label="Clear search">✕</button>
+          </div>
+          <div class="search-results hidden" id="searchResults" role="listbox"></div>
+        </div>
+
+        <button class="menu-all-tab active" id="toggleAllBoxesBtn" type="button" aria-pressed="true" title="Deselect all boxes">
+          <span class="all-tab-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span>
+          <span class="all-tab-lbl">All</span>
+        </button>
+
+        <div class="menu-scroll">
+        <!-- 1. CNI Expandable 14-Sector Section -->
+        <div class="menu-section-row cni-header-row">
+          <button class="menu-cni-expand" id="cniMenuToggle" data-group-toggle="cniSectorPanel" type="button" aria-expanded="false" aria-controls="cniSectorPanel">
+            <span>CNI</span>
+            <span class="cni-chevron" aria-hidden="true">▾</span>
+          </button>
+          <label class="tick-toggle" aria-label="Toggle CNI">
+            <input type="checkbox" id="cniMasterToggle" checked />
+            <span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span>
+          </label>
+        </div>
+
+        <div class="cni-sector-panel hidden" id="cniSectorPanel">
+          <label class="menu-section-row cni-sub-row"><span>Chemicals</span><input type="checkbox" data-cni-sector="chemicals" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Civil Nuclear</span><input type="checkbox" data-cni-sector="civil_nuclear" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Communications</span><input type="checkbox" data-cni-sector="communications" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Data Centres</span><input type="checkbox" data-cni-sector="data_centres" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Defence</span><input type="checkbox" data-cni-sector="defence" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Emergency Services</span><input type="checkbox" data-cni-sector="emergency_services" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Energy</span><input type="checkbox" data-cni-sector="energy" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Finance</span><input type="checkbox" data-cni-sector="finance" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Food</span><input type="checkbox" data-cni-sector="food" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Government</span><input type="checkbox" data-cni-sector="government" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Health</span><input type="checkbox" data-cni-sector="health" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Space</span><input type="checkbox" data-cni-sector="space" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Transport</span><input type="checkbox" data-cni-sector="transport" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Water</span><input type="checkbox" data-cni-sector="water" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+        </div>
+
+        <!-- 2. Transport & Roads Expandable Section -->
+        <div class="menu-section-row cni-header-row">
+          <button class="menu-cni-expand" data-group-toggle="transportPanel" type="button" aria-expanded="false" aria-controls="transportPanel">
+            <span>Transport &amp; Roads</span>
+            <span class="cni-chevron" aria-hidden="true">▾</span>
+          </button>
+          <label class="tick-toggle" aria-label="Toggle Transport and Roads">
+            <input type="checkbox" id="transportMasterToggle" data-group-master="transportPanel" checked />
+            <span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span>
+          </label>
+        </div>
+
+        <div class="cni-sector-panel hidden" id="transportPanel">
+          <label class="menu-section-row cni-sub-row"><span>Flights</span><input type="checkbox" data-layer="aircraft" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>CCTV Cameras</span><input type="checkbox" data-layer="cameras" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Trains</span><input type="checkbox" data-layer="trains" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Bikes</span><input type="checkbox" data-layer="bikes" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Car Parks</span><input type="checkbox" data-layer="carparks" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Roadworks</span><input type="checkbox" data-layer="roadworks" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Journeys</span><input type="checkbox" data-layer="journeys" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Road Signs</span><input type="checkbox" data-layer="weatherSigns" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+        </div>
+
+        <!-- 3. Places & Weather Expandable Section -->
+        <div class="menu-section-row cni-header-row">
+          <button class="menu-cni-expand" data-group-toggle="placesPanel" type="button" aria-expanded="false" aria-controls="placesPanel">
+            <span>Places &amp; Weather</span>
+            <span class="cni-chevron" aria-hidden="true">▾</span>
+          </button>
+          <label class="tick-toggle" aria-label="Toggle Places and Weather">
+            <input type="checkbox" id="placesMasterToggle" data-group-master="placesPanel" checked />
+            <span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span>
+          </label>
+        </div>
+
+        <div class="cni-sector-panel hidden" id="placesPanel">
+          <label class="menu-section-row cni-sub-row"><span>Fuel</span><input type="checkbox" data-layer="fuel" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Shops</span><input type="checkbox" data-layer="businesses" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Air Quality</span><input type="checkbox" data-layer="airquality" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Rivers</span><input type="checkbox" data-layer="rivers" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Heatmap</span><input type="checkbox" data-layer="heatmap" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Rain Radar</span><input type="checkbox" data-layer="radar" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>Cloud Satellite</span><input type="checkbox" data-layer="satIr" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row cni-sub-row"><span>NASA Satellite</span><input type="checkbox" data-layer="gibs" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+        </div>
+
+        <!-- 4. Dashboards & App Expandable Section -->
+        <div class="menu-section-row cni-header-row">
+          <button class="menu-cni-expand" data-group-toggle="toolsPanel" type="button" aria-expanded="false" aria-controls="toolsPanel">
+            <span>Dashboards &amp; App</span>
+            <span class="cni-chevron" aria-hidden="true">▾</span>
+          </button>
+        </div>
+
+        <div class="cni-sector-panel hidden" id="toolsPanel">
+          <button class="menu-action-row cni-sub-row nav-btn" data-zone="subway" type="button">Subway</button>
+          <button class="menu-action-row cni-sub-row sub-btn" data-view="markets" type="button">Company Pulse</button>
+          <button class="menu-action-row cni-sub-row sub-btn" data-view="businesses" type="button">Shop Radar</button>
+          <button class="menu-action-row cni-sub-row sub-btn" data-view="camwall" type="button">Cam Wall</button>
+          <button class="menu-action-row cni-sub-row sub-btn" data-view="deltas" type="button">Air &amp; Traffic</button>
+          <button class="menu-action-row cni-sub-row sub-btn" data-view="gridwater" type="button">Grid &amp; Rivers</button>
+          <label class="menu-section-row cni-sub-row"><span>Music</span><input type="checkbox" id="bgMusicToggle" checked /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <button class="menu-action-row cni-sub-row" id="replaySplashBtn" type="button">Replay Intro</button>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Background Music Toggle (blue strike-through when muted) -->
+    <button class="audio-toggle-btn" id="audioToggleBtn" type="button" aria-pressed="true" title="Mute music">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z" fill="#ffffff" />
+        <path class="audio-wave" d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path class="audio-wave" d="M18.5 5.5a9 9 0 0 1 0 13" />
+        <line class="audio-strike" x1="3" y1="3" x2="21" y2="21" stroke="#38bdf8" stroke-width="3" />
+      </svg>
+    </button>
+    </div>
+
+    <!-- Center Colorful Green/Blue Globe + Bold Yellow Lightning STATUS -->
+    <button class="brand-logo-btn" id="brandHomeBtn" type="button" title="Reset to Northern Ireland Overview">
+      <svg class="header-globe" viewBox="0 0 64 64" width="38" height="38" aria-hidden="true">
+        <defs>
+          <radialGradient id="hdrOcean" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="55%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#1d4ed8" />
+          </radialGradient>
+          <clipPath id="hdrGlobeClip">
+            <circle cx="32" cy="32" r="27" />
+          </clipPath>
+        </defs>
+        <circle cx="32" cy="32" r="27" fill="url(#hdrOcean)" stroke="#60a5fa" stroke-width="2" />
+        <g clip-path="url(#hdrGlobeClip)">
+          <path d="M13 18 C19 13, 27 16, 26 24 C25 29, 17 31, 14 27 Z" fill="#22c55e" />
+          <path d="M19 33 C25 31, 31 37, 29 45 C26 52, 20 53, 17 46 Z" fill="#16a34a" />
+          <path d="M33 12 C42 10, 52 16, 51 25 C49 32, 41 33, 36 27 C33 23, 30 16, 33 12 Z" fill="#4ade80" />
+          <path d="M36 33 C44 31, 52 38, 49 48 C46 54, 38 52, 35 44 Z" fill="#22c55e" />
+          <path d="M47 45 C52 44, 57 49, 54 54 C50 56, 46 52, 47 45 Z" fill="#4ade80" />
+          <ellipse cx="32" cy="32" rx="14" ry="27" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+          <line x1="5" y1="32" x2="59" y2="32" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+          <ellipse cx="22" cy="18" rx="9" ry="5" fill="rgba(255,255,255,0.22)" transform="rotate(-24 22 18)" />
+        </g>
+      </svg>
+      <span class="brand-lightning">STATUS</span>
+      <svg class="brand-bolt" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" fill="#fde047" stroke="#facc15" stroke-width="1" stroke-linejoin="round" />
+      </svg>
+    </button>
+
+    <!-- Top-Right Heat Maps & Map Type Selector -->
+    <div class="header-right-controls">
+      <div class="heatmap-anchor" id="heatmapAnchor">
+        <button class="header-heat-btn" id="heatmapMenuBtn" type="button" aria-expanded="false" aria-controls="heatmapDropdown" title="Heat Maps">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2c.7 3.2 4 5.2 4 9a4 4 0 0 1-8 0c0-1.6.6-3 1.4-4.2C9.8 8.3 11 9 11 9s-.4-3.6 1-7z" />
+            <path d="M12 22a7 7 0 0 0 7-7c0-3.2-1.8-5.7-3.5-7.6" opacity="0.55" />
+          </svg>
+          <span class="lbl-full">Heat Maps</span><span class="lbl-short">Heat</span>
+          <span class="heat-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="heatmap-dropdown hidden" id="heatmapDropdown" role="menu">
+          <label class="menu-section-row heat-row"><span class="heat-row-lbl"><span class="heat-dot" style="background:#f97316;"></span>Homes</span><input type="checkbox" data-heatmap="homes" /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row heat-row"><span class="heat-row-lbl"><span class="heat-dot" style="background:#ec4899;"></span>Phones</span><input type="checkbox" data-heatmap="phones" /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row heat-row"><span class="heat-row-lbl"><span class="heat-dot" style="background:#facc15;"></span>Wealth</span><input type="checkbox" data-heatmap="wealth" /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+          <label class="menu-section-row heat-row"><span class="heat-row-lbl"><span class="heat-dot" style="background:#ef4444;"></span>Business</span><input type="checkbox" data-heatmap="business" /><span class="blue-tick-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 12.5 9.5 18 20 6.5" /></svg></span></label>
+        </div>
+      </div>
+
+      <div class="basemap-switch header-basemap" role="group" aria-label="Map style">
+        <button class="base-btn active" data-basemap="satellite" type="button"><span class="lbl-full">Satellite</span><span class="lbl-short">Sat</span></button>
+        <button class="base-btn" data-basemap="dark" type="button"><span class="lbl-full">Dark Ops</span><span class="lbl-short">Dark</span></button>
+        <button class="base-btn" data-basemap="street" type="button"><span class="lbl-full">Street</span><span class="lbl-short">Map</span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Full-Screen Map Workspace -->
+  <main class="workspace">
+    <!-- Map Canvas -->
+    <div id="map" aria-label="Interactive Northern Ireland live map"></div>
+
+    <!-- Compact Floating Heatmap Legend -->
+    <div class="heatmap-legend hidden" id="heatmapLegend" aria-live="polite"></div>
+
+    <!-- Clean Colorful Marker Info Sheet (only shown when clicking a marker / searching) -->
+    <aside class="location-sheet hidden" id="locationSheet" aria-live="polite">
+      <div class="sheet-handle" id="sheetHandle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div class="sheet-head-main">
+          <span class="sheet-cat-pill" id="zoneCatPill">LIVE</span>
+          <h2 id="zoneTitle">Location</h2>
+        </div>
+        <button class="sheet-close" id="closeLocationSheet" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="sheet-body" id="locationSheetBody">
+        <!-- Clicked Marker Hero (Live Cam Snapshot or Key Tiles) -->
+        <div class="marker-hero hidden" id="markerHero"></div>
+
+        <!-- 4 Colorful Glanceable Area Stat Tiles -->
+        <div class="stat-tiles-4" id="zoneQuickStats"></div>
+
+        <!-- Nearest Live CCTV Cameras -->
+        <div class="sheet-block" id="blockCams">
+          <div class="sheet-block-head">
+            <span class="block-title"><span class="block-dot" style="background:#38bdf8;"></span>CAMERAS</span>
+          </div>
+          <div class="cctv-strip" id="zoneCctvStrip"></div>
+        </div>
+
+        <!-- Car Parks & Quick Check-In -->
+        <div class="sheet-block" id="blockParks">
+          <div class="sheet-block-head">
+            <span class="block-title"><span class="block-dot" style="background:#a78bfa;"></span>CAR PARKS</span>
+            <button class="btn-log-mini" id="toggleCheckinBtn" type="button">+ Log</button>
+          </div>
+          <div class="checkin-form-wrap hidden" id="checkinFormWrap">
+            <form id="checkinForm" class="checkin-form">
+              <select id="checkinLocation" required></select>
+              <div class="checkin-row">
+                <select id="checkinStatus" required>
+                  <option value="Quiet">Quiet</option>
+                  <option value="Moderate" selected>Moderate</option>
+                  <option value="Busy">Busy</option>
+                  <option value="Full">Full</option>
+                </select>
+                <input type="number" id="checkinCars" min="0" max="5000" placeholder="Cars" />
+              </div>
+              <div class="checkin-row">
+                <input type="text" id="checkinNote" maxlength="140" placeholder="Note" />
+                <button type="submit" class="btn-primary">Post</button>
+              </div>
+            </form>
+          </div>
+          <div class="clean-rows" id="zoneCarparkList"></div>
+        </div>
+
+        <!-- Fuel Forecourts -->
+        <div class="sheet-block" id="blockFuel">
+          <div class="sheet-block-head">
+            <span class="block-title"><span class="block-dot" style="background:#facc15;"></span>FUEL</span>
+          </div>
+          <div class="clean-rows" id="zoneFuelList"></div>
+        </div>
+
+        <!-- Critical National Infrastructure -->
+        <div class="sheet-block" id="blockCni">
+          <div class="sheet-block-head">
+            <span class="block-title"><span class="block-dot" style="background:#f59e0b;"></span>CNI</span>
+          </div>
+          <div class="clean-rows" id="zoneCniList"></div>
+        </div>
+
+        <!-- Transit & Roads -->
+        <div class="sheet-block" id="blockTransit">
+          <div class="sheet-block-head">
+            <span class="block-title"><span class="block-dot" style="background:#10b981;"></span>TRANSIT &amp; ROADS</span>
+          </div>
+          <div class="clean-rows" id="zoneIntelList"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Full-Canvas Analytics Overlay -->
+    <section class="analytics-overlay hidden" id="analyticsView" aria-live="polite">
+      <div class="analytics-header">
+        <div>
+          <h2 id="analyticsTitle">Intelligence Module</h2>
+          <p class="muted" id="analyticsSubtitle"></p>
+        </div>
+        <button class="btn-secondary" id="backToMapBtn" type="button">← Back to Map</button>
+      </div>
+      <div class="analytics-content" id="analyticsContent"></div>
+    </section>
+  </main>
+
+  <!-- Live CCTV Lightbox Modal -->
+  <div class="modal hidden" id="cctvModal" role="dialog" aria-modal="true" aria-labelledby="modalCamTitle">
+    <div class="modal-backdrop" id="cctvModalBackdrop"></div>
+    <div class="modal-card modal-cam">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalCamTitle">Live Traffic Camera</h3>
+          <p class="muted mono" id="modalCamMeta"></p>
+        </div>
+        <button class="modal-close" id="closeCctvModal" aria-label="Close">✕</button>
+      </div>
+      <div class="cam-frame-wrap">
+        <img id="modalCamImg" alt="Live TrafficWatchNI camera snapshot" />
+        <div class="cam-loading" id="modalCamLoading">Fetching live TrafficWatchNI snapshot...</div>
+      </div>
+      <div class="modal-footer">
+        <div class="cam-controls">
+          <button class="btn-secondary" id="refreshCamBtn">Refresh Snapshot</button>
+          <label class="inline-check">
+            <input type="checkbox" id="autoRefreshCam" checked />
+            <span>Auto-refresh (30s)</span>
+          </label>
+        </div>
+        <a id="modalCamExtLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-link">Open on TrafficWatchNI ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info / Data & Satellite Transparency Modal -->
+  <div class="modal hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-backdrop" id="infoModalBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="infoModalTitle">STATUS — Northern Ireland Live Feeds &amp; Intelligence</h3>
+          <p class="muted">100% Free Public Open Data Scoped to Northern Ireland</p>
+        </div>
+        <button class="modal-close" id="closeInfoModal" aria-label="Close">✕</button>
+      </div>
+      <div class="info-body">
+        <div class="info-block">
+          <h4>Feed Health</h4>
+          <div class="feed-status-bar" id="feedStatusBar"></div>
+        </div>
+        <div class="info-block">
+          <h4>Live Northern Ireland Traffic, Camera &amp; Transit Streams</h4>
+          <ul>
+            <li><strong>TrafficWatchNI (DfI Roads):</strong> 145 live NI roadside CCTV snapshots, live motorway journey times, roadworks, incidents, road weather &amp; VMS signs.</li>
+            <li><strong>Belfast Bikes (GBFS):</strong> Minute-by-minute dock &amp; bike availability across Belfast docking stations.</li>
+            <li><strong>Rail &amp; OpenSky ADS-B:</strong> Real-time train &amp; aircraft positions filtered strictly to Northern Ireland territory and airspace.</li>
+            <li><strong>Open-Meteo, RainViewer &amp; NASA GIBS:</strong> Live weather across 8 NI towns, 10-min rain radar &amp; IR satellite clouds, and daily VIIRS satellite imagery.</li>
+          </ul>
+        </div>
+        <div class="info-block">
+          <h4>NI Company Performance, Retail, Fuel &amp; Civic Sensors</h4>
+          <ul>
+            <li><strong>Company &amp; Retail Pulse (Yahoo Finance 2Y Monthly):</strong> Performance vs. 1M, 3M, 6M, 1Y, and 12-month average for 12 public retailers/forecourts/airlines operating in Northern Ireland.</li>
+            <li><strong>UK Road Fuel Open Data (Asda, Tesco, Esso):</strong> Live unleaded (E10) &amp; diesel (B7) forecourt prices in Northern Ireland.</li>
+            <li><strong>UK Food Standards Agency (FHRS):</strong> Live registry of local shops, supermarkets, cafés, and restaurants around Moira, Maghaberry, Lisburn, and Belfast.</li>
+            <li><strong>OpenDataNI 6 Council Car Park Registries:</strong> Lisburn &amp; Castlereagh, Greater Belfast Park &amp; Rides, Causeway Coast &amp; Glens, Ards &amp; North Down, Antrim &amp; Newtownabbey, and Mid Ulster.</li>
+            <li><strong>Open-Meteo Air Quality &amp; Flood API + UK National Grid:</strong> Live NO₂/PM2.5 deltas across 8 NI hubs, 8 NI river discharge gauges (Lagan, Bann, Foyle, Erne, Newry, Blackwater), and live UK grid generation mix.</li>
+            <li><strong>UK Critical National Infrastructure (All 14 CNI Sectors):</strong> Public NI facility overlay covering Chemicals, Civil Nuclear (radiological monitoring &amp; medical physics; 0 reactors in NI), Communications, Data Centres, Defence, Emergency Services, Energy, Finance, Food, Government, Health, Space, Transport, and Water.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+  <script src="data/feeds/feeds-bundle.js"></script>
+  <script src="feeds-bundle.js"></script>
+  <script src="heatmaps-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

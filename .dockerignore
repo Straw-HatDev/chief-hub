@@ -1,0 +1,12 @@
+**/.venv
+**/node_modules
+**/.next
+**/dist
+**/__pycache__
+**/.git
+**/.env
+**/.env.*
+projects/2d-studio/data/hub.db*
+projects/2d-studio/data/temp
+projects/2d-studio/data/renders/*.mp4
+projects/status-app/STATUS-github-ready.zip

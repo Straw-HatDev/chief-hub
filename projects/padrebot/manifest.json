@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Padre Apex Meta, Wallet & Price Alert Bot v10",
+  "version": "10.0",
+  "host_permissions": [
+    "https://api.dexscreener.com/*",
+    "https://api.rugcheck.xyz/*",
+    "https://solana-rpc.publicnode.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.padre.gg/*",
+        "*://padre.gg/*"
+      ],
+      "js": ["bot.js"],
+      "run_at": "document_end"
+    }
+  ]
+}
